@@ -39,3 +39,4 @@ Thumbs.db
 notes.ipynb
 
 node_modules/
+dist/

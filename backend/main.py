@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from pypdf.errors import PdfReadError
 
 try:
-    from .config import EMBEDDING_MODEL, LLM_MODEL
+    from .config import EMBEDDING_MODEL, FRONTEND_ORIGINS, LLM_MODEL
     from .chunking import split_documents
     from .document_loader import MAX_FILE_SIZE_BYTES, extract_document
     from .gemini_service import (
@@ -26,7 +26,7 @@ try:
         list_documents,
     )
 except ImportError:
-    from config import EMBEDDING_MODEL, LLM_MODEL
+    from config import EMBEDDING_MODEL, FRONTEND_ORIGINS, LLM_MODEL
     from chunking import split_documents
     from document_loader import MAX_FILE_SIZE_BYTES, extract_document
     from gemini_service import format_gemini_error, generate_embedding, generate_text
@@ -46,10 +46,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=FRONTEND_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],

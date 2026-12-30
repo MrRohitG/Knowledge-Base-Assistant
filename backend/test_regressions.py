@@ -6,12 +6,47 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from backend.chunking import TextChunk
+from backend.config import get_frontend_origins
 from backend.main import app
 from backend.storage import add_document_chunks, list_chunks, list_documents
 from backend.vectorization import start_vectorization
 
 
 class BackendRegressionTests(unittest.TestCase):
+    def test_frontend_origins_parse_exact_comma_separated_origins(self) -> None:
+        self.assertEqual(
+            get_frontend_origins(
+                " https://rag-demo.onrender.com/ , https://example.com "
+            ),
+            ["https://rag-demo.onrender.com", "https://example.com"],
+        )
+        with self.assertRaises(ValueError):
+            get_frontend_origins("*")
+
+    def test_cors_allows_local_frontend_and_rejects_unknown_origin(self) -> None:
+        client = TestClient(app)
+        allowed = client.options(
+            "/api/health",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        rejected = client.options(
+            "/api/health",
+            headers={
+                "Origin": "https://unknown.example",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(
+            allowed.headers.get("access-control-allow-origin"),
+            "http://localhost:3000",
+        )
+        self.assertNotIn("access-control-allow-origin", rejected.headers)
+
     def test_decimal_search_limit_is_accepted_and_clamped(self) -> None:
         response = TestClient(app).post(
             "/api/search",
