@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend Review | Personal AI Knowledge Assistant</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2d;
+      --panel-2: #172238;
+      --line: #2a3851;
+      --text: #e8eef8;
+      --muted: #9cabc2;
+      --teal: #48d6bd;
+      --blue: #70a7ff;
+      --amber: #ffca72;
+      --red: #ff8585;
+      --green: #83e2a2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 85% 0%, #1b3150 0, transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.6 "Segoe UI", system-ui, sans-serif;
+    }
+
+    main { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 48px 0 72px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -.04em; }
+    h2 { margin-bottom: 12px; font-size: 1.35rem; letter-spacing: -.02em; }
+    h3 { margin-bottom: 6px; font-size: 1rem; }
+    p { color: var(--muted); }
+    a { color: var(--teal); text-decoration-color: #48d6bd66; text-underline-offset: 3px; }
+    a:hover { color: #a4fff0; }
+    code {
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #0c1424;
+      color: #c9d8f1;
+      font: .9em Consolas, monospace;
+    }
+
+    .eyebrow { color: var(--teal); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .subtitle { max-width: 760px; margin-bottom: 24px; font-size: 1.05rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .tag, .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #101a2d;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .pass { color: var(--green); }
+    .watch { color: var(--amber); }
+    .block { color: var(--red); }
+
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 28px; }
+    .card, section {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #151f34, #101829);
+      box-shadow: 0 14px 40px #00000018;
+    }
+    .card { min-height: 124px; padding: 16px; }
+    .card strong { display: block; margin: 9px 0 4px; font-size: 1.03rem; }
+    .card p { margin: 0; font-size: .86rem; }
+    section { margin: 18px 0; padding: 22px; }
+    .section-lead { max-width: 800px; margin-bottom: 18px; }
+    .svg-wrap { overflow-x: auto; border: 1px solid #26344b; border-radius: 12px; background: #0d1525; }
+    svg { display: block; width: 100%; min-width: 760px; height: auto; }
+    .svg-title { fill: #edf4ff; font: 700 16px "Segoe UI", sans-serif; }
+    .svg-sub { fill: #a9b8cf; font: 12px "Segoe UI", sans-serif; }
+    .svg-label { fill: #d7e3f5; font: 700 11px "Segoe UI", sans-serif; }
+    .svg-small { fill: #a9b8cf; font: 11px "Segoe UI", sans-serif; }
+    .flow-card { fill: #17243a; stroke: #34445f; stroke-width: 1.3; }
+    .flow-teal { fill: #12362f; stroke: #2b9e8d; }
+    .flow-blue { fill: #172d4a; stroke: #4a7ec2; }
+    .flow-amber { fill: #352b1d; stroke: #b78435; }
+    .line { fill: none; stroke: #7890b2; stroke-width: 2; }
+    .line-teal { fill: none; stroke: var(--teal); stroke-width: 2.2; }
+    .line-dash { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 6 6; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .note { padding: 15px; border-left: 3px solid var(--teal); border-radius: 8px; background: #122337; }
+    .note.warn { border-color: var(--amber); background: #292317; }
+    .note.danger { border-color: var(--red); background: #2c1b27; }
+    .note p:last-child { margin-bottom: 0; }
+    .finding { margin: 12px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #10192a; }
+    .finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 8px; }
+    .finding p { margin-bottom: 8px; }
+    .finding p:last-child { margin-bottom: 0; }
+    .label {
+      padding: 2px 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: var(--amber);
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .label.fixed { color: var(--green); }
+    .label.blocker { color: var(--red); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #bfd0e8; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    td { color: var(--muted); }
+    td:first-child { color: var(--text); white-space: nowrap; }
+    .check-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px; padding: 0; list-style: none; }
+    .check-list li { position: relative; padding-left: 25px; color: var(--muted); }
+    .check-list li::before { position: absolute; left: 0; color: var(--green); content: "PASS"; font-size: .66rem; font-weight: 900; }
+    .pending::before { color: var(--amber) !important; content: "NOTE" !important; }
+    .sources { display: flex; flex-wrap: wrap; gap: 8px; }
+    .footer { margin-top: 28px; color: #8191aa; font-size: .82rem; }
+
+    @media (max-width: 760px) {
+      main { width: min(100% - 24px, 1120px); padding-top: 30px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .check-list { grid-template-columns: 1fr; }
+      section { padding: 16px; }
+    }
+    @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Backend review / learning map</div>
+    <h1>How the backend works</h1>
+    <p class="subtitle">A visual check of the FastAPI RAG backend: what is implemented, how React connects locally, what was tested, and what remains before the migration is complete.</p>
+    <div class="meta">
+      <span class="tag">Reviewed 30 Dec 2026</span>
+      <span class="tag">FastAPI + Gemini</span>
+      <span class="tag">Standalone API checked on localhost</span>
+      <span class="status pass">Core checks passed</span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><span class="status pass">Working</span><strong>Core API</strong><p>Routes import, serve, and pass focused request checks.</p></div>
+    <div class="card"><span class="status pass">Fixed</span><strong>2 regressions</strong><p>Decimal search limit and re-upload/vectorization race.</p></div>
+    <div class="card"><span class="status pass">Connected locally</span><strong>React → FastAPI</strong><p>Direct API URL with restricted local CORS; Node still serves the UI.</p></div>
+    <div class="card"><span class="status watch">Local prototype</span><strong>Persistence</strong><p>Documents and vectors live only in process memory.</p></div>
+  </div>
+
+  <section>
+    <h2>1. Current system boundary</h2>
+    <p class="section-lead">The custom Express API server has been removed. Vite serves React on port 3000, and React calls FastAPI directly using <code>VITE_API_BASE_URL</code> (default port 8000). FastAPI CORS allows only the two local port-3000 origins. Node remains as the frontend build/dev toolchain, not as the application API server.</p>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1080 360" role="img" aria-label="Diagram of the Vite frontend and FastAPI backend">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7890b2"/></marker>
+          <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#48d6bd"/></marker>
+          <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffca72"/></marker>
+        </defs>
+        <path class="line" marker-end="url(#arrow)" d="M230 112 C275 112 290 112 330 112"/>
+        <text class="svg-label" x="250" y="97">serves UI</text>
+        <path class="line-teal" marker-end="url(#arrowTeal)" d="M565 257 C650 257 690 257 765 257"/>
+        <text class="svg-small" x="631" y="243">read / write</text>
+        <path class="line-teal" marker-end="url(#arrowTeal)" d="M565 278 C650 310 705 310 765 145"/>
+        <text class="svg-small" x="630" y="316">Gemini calls</text>
+        <path class="line-teal" marker-end="url(#arrowTeal)" d="M230 151 C273 151 278 257 330 257"/>
+        <text class="svg-label" x="237" y="193">direct API + CORS</text>
+
+        <rect class="flow-card" x="30" y="70" width="200" height="100" rx="14"/>
+        <text class="svg-title" x="52" y="105">React UI</text>
+        <text class="svg-sub" x="52" y="128">API URL from VITE_API_BASE_URL</text>
+        <text class="svg-sub" x="52" y="148">browser origin: localhost:3000</text>
+
+        <rect class="flow-blue" x="330" y="55" width="235" height="105" rx="14"/>
+        <text class="svg-title" x="352" y="91">Vite frontend</text>
+        <text class="svg-sub" x="352" y="114">npm run dev serves React</text>
+        <text class="svg-sub" x="352" y="135">no custom API server</text>
+
+        <rect class="flow-teal" x="330" y="205" width="235" height="105" rx="14"/>
+        <text class="svg-title" x="352" y="241">FastAPI</text>
+        <text class="svg-sub" x="352" y="264">backend.main:app</text>
+        <text class="svg-sub" x="352" y="285">separate service / port 8000</text>
+
+        <rect class="flow-card" x="765" y="55" width="275" height="105" rx="14"/>
+        <text class="svg-title" x="787" y="91">Gemini API</text>
+        <text class="svg-sub" x="787" y="114">LLM + embedding model</text>
+        <text class="svg-sub" x="787" y="135">network / quota boundary</text>
+
+        <rect class="flow-card" x="765" y="205" width="275" height="105" rx="14"/>
+        <text class="svg-title" x="787" y="241">In-memory Python store</text>
+        <text class="svg-sub" x="787" y="264">chunks, docs, embeddings</text>
+        <text class="svg-sub" x="787" y="285">cleared when process exits</text>
+        <text class="svg-small" x="31" y="340">Blue = Vite frontend dev server  |  Teal = direct React-to-FastAPI connection and Python services</text>
+      </svg>
+    </div>
+    <div class="note warn" style="margin-top:14px">
+      <strong>What this means:</strong> Vite serves the UI, and React reaches FastAPI for API requests. The old Express API has been removed; Node remains only for the frontend toolchain.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Python backend request flows</h2>
+    <p class="section-lead">The same stored chunks power keyword, vector, hybrid search, and RAG chat. Chunking is local code; document/query embeddings and chat answer generation call Gemini.</p>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1080 390" role="img" aria-label="Document ingestion, embedding, retrieval, and RAG response flow">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7890b2"/></marker>
+          <marker id="flowArrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#48d6bd"/></marker>
+        </defs>
+        <text class="svg-label" x="30" y="32">INGESTION</text>
+        <path class="line" marker-end="url(#flowArrow)" d="M185 100 H230 M390 100 H435 M595 100 H640"/>
+        <rect class="flow-card" x="25" y="58" width="160" height="84" rx="12"/>
+        <text class="svg-title" x="43" y="91">PDF / TXT</text><text class="svg-sub" x="43" y="116">upload (15 MiB app cap)</text>
+        <rect class="flow-card" x="230" y="58" width="160" height="84" rx="12"/>
+        <text class="svg-title" x="248" y="91">Extract</text><text class="svg-sub" x="248" y="116">PDF pages / text</text>
+        <rect class="flow-card" x="435" y="58" width="160" height="84" rx="12"/>
+        <text class="svg-title" x="453" y="91">Chunk</text><text class="svg-sub" x="453" y="116">500 chars / 100 overlap</text>
+        <rect class="flow-teal" x="640" y="58" width="190" height="84" rx="12"/>
+        <text class="svg-title" x="658" y="91">Store chunks</text><text class="svg-sub" x="658" y="116">source + page metadata</text>
+        <path class="line-teal" marker-end="url(#flowArrowTeal)" d="M735 142 V188 H900"/>
+        <rect class="flow-teal" x="840" y="166" width="210" height="74" rx="12"/>
+        <text class="svg-title" x="858" y="197">Background embeddings</text><text class="svg-sub" x="858" y="219">normalize and attach to chunks</text>
+        <text class="svg-label" x="30" y="198">RETRIEVAL + ANSWER</text>
+        <path class="line" marker-end="url(#flowArrow)" d="M160 280 H210 M370 280 H415 M590 280 H635 M820 280 H865"/>
+        <rect class="flow-card" x="25" y="238" width="135" height="84" rx="12"/>
+        <text class="svg-title" x="43" y="271">Question</text><text class="svg-sub" x="43" y="296">+ chat history</text>
+        <rect class="flow-blue" x="210" y="228" width="160" height="104" rx="12"/>
+        <text class="svg-title" x="228" y="260">BM25</text><text class="svg-sub" x="228" y="284">keyword ranking</text><text class="svg-sub" x="228" y="305">and phrase boost</text>
+        <rect class="flow-blue" x="415" y="228" width="175" height="104" rx="12"/>
+        <text class="svg-title" x="433" y="260">Vector search</text><text class="svg-sub" x="433" y="284">query embedding</text><text class="svg-sub" x="433" y="305">cosine similarity</text>
+        <rect class="flow-amber" x="635" y="228" width="185" height="104" rx="12"/>
+        <text class="svg-title" x="653" y="260">Hybrid / RRF</text><text class="svg-sub" x="653" y="284">rank fusion (k=60)</text><text class="svg-sub" x="653" y="305">BM25 fallback on errors</text>
+        <rect class="flow-teal" x="865" y="228" width="185" height="104" rx="12"/>
+        <text class="svg-title" x="883" y="260">Gemini answer</text><text class="svg-sub" x="883" y="284">context + instructions</text><text class="svg-sub" x="883" y="305">citations returned to UI</text>
+        <path class="line-teal" marker-end="url(#flowArrowTeal)" d="M450 142 C450 185 492 184 492 228"/>
+        <text class="svg-small" x="500" y="178">stored vectors</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. What the backend exposes</h2>
+    <div class="two-col">
+      <div>
+        <h3>Operations</h3>
+        <table>
+          <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/health</code></td><td>Health response; no Gemini call.</td></tr>
+            <tr><td><code>GET /api/documents</code></td><td>List in-memory document summaries.</td></tr>
+            <tr><td><code>POST /api/documents/upload</code></td><td>Extract, chunk, store, then start vectorization.</td></tr>
+            <tr><td><code>DELETE /api/documents/{source}</code></td><td>Delete chunks and document summary.</td></tr>
+            <tr><td><code>POST /api/documents/vectorize</code></td><td>Start embedding for one or all documents.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>AI and retrieval</h3>
+        <table>
+          <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /api/search</code></td><td>BM25, vector, or hybrid results.</td></tr>
+            <tr><td><code>POST /api/chat</code></td><td>Direct chat or RAG answer with source citations.</td></tr>
+            <tr><td><code>GET /api/gemini/models</code></td><td>Report configured model names.</td></tr>
+            <tr><td><code>POST /api/gemini/test</code></td><td>Test text and embedding API calls; uses quota.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Review findings</h2>
+    <div class="finding">
+      <div class="finding-head"><span class="label fixed">Fixed + tested</span><h3>Decimal search limits caused HTTP 500</h3></div>
+      <p>The float path used <code>isfinite</code> without importing it. Requests with decimal <code>k</code> crashed before search. The import is added and the regression test now expects a successful response.</p>
+      <p>Code: <a href="backend/main.py">backend/main.py</a> · Test: <a href="backend/test_regressions.py">backend/test_regressions.py</a></p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="label fixed">Fixed + tested</span><h3>Re-upload during vectorization could strand new chunks</h3></div>
+      <p>A same-source job is deduplicated while active. If that source was replaced during the job, stale writes were rejected but the new chunks were not queued again. Successful worker completion now checks for remaining chunks and restarts vectorization when needed.</p>
+      <p>Code: <a href="backend/vectorization.py">backend/vectorization.py</a> · Regression test uses a blocked worker to reproduce the race.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="label fixed">Local connection verified</span><h3>React now calls FastAPI directly</h3></div>
+      <p>All six React API calls use a shared URL helper. The base URL can be set with <code>VITE_API_BASE_URL</code>; its local default is <code>http://127.0.0.1:8000</code>. CORS is restricted to <code>localhost:3000</code> and <code>127.0.0.1:3000</code>. The custom Express API server has now been removed; Node packages remain for React/Vite.</p>
+      <p>A browser loaded the Vite dev UI on port 3000 and fetched FastAPI documents on an isolated port 8001. It then uploaded a sample TXT, ran BM25 search, received a mocked RAG answer with a citation, and deleted the document. Embedding and text-generation calls were stubbed; no Gemini API call was made.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="label">Operational limitation</span><h3>Storage is process memory only</h3></div>
+      <p>Document metadata, text chunks, and vectors disappear when FastAPI restarts. This is appropriate for a local prototype, not durable multi-user use.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="label">Hardening before exposure</span><h3>Upload/auth protections are not deployment-wide</h3></div>
+      <p>The 15 MiB check limits bytes read by the route, but multipart parsing happens before the route receives the file. Add a request-body limit at the server or reverse proxy before public deployment. No authentication is implemented; keep the API local or add access control before exposing it.</p>
+    </div>
+    <div class="finding">
+      <div class="finding-head"><span class="label">Quota consideration</span><h3>Embedding jobs are sequential per document, not globally</h3></div>
+      <p>Vectorization pauses and retries once for a rate limit, but vectorizing multiple documents can run multiple source workers concurrently. A global queue/rate limiter may be needed as document counts grow.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Verification performed</h2>
+    <ul class="check-list">
+      <li>Compiled every Python file in <code>backend/</code>.</li>
+      <li>Imported app and service modules; listed all nine API routes.</li>
+      <li>Ran <code>python -m pip check</code>: no broken requirements.</li>
+      <li>Ran both persistent regression tests successfully.</li>
+      <li>Tested upload → list → BM25 → RAG → delete, with Gemini mocked.</li>
+      <li>Tested blank/unsupported/oversized/malformed uploads and chunk metadata.</li>
+      <li>Tested direct chat, RAG, no-result behavior, history, citations, and errors.</li>
+      <li>Started Uvicorn and received HTTP 200 from health, models, and OpenAPI.</li>
+      <li>Type-checked and built React; verified the FastAPI URL in the production bundle.</li>
+      <li>Verified CORS preflights for local origins and a real browser fetch to FastAPI.</li>
+      <li>Completed browser upload → BM25 search → mocked RAG answer/citation → delete.</li>
+      <li class="pending">No Gemini API calls were made during this review; model quota/billing was not checked.</li>
+      <li class="pending">Pylance workspace scans timed out; no separate dependency-vulnerability or load test was run.</li>
+    </ul>
+    <div class="note" style="margin-top:16px">
+      <strong>Run the regression tests:</strong>
+      <p><code>backend\venv\Scripts\python.exe -m unittest backend.test_regressions -v</code></p>
+      <strong>Run FastAPI from the repository root:</strong>
+      <p><code>backend\venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000</code></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Read the code in this order</h2>
+    <p class="section-lead">Follow the routes first, then trace one upload and one question through the services.</p>
+    <div class="sources">
+      <a class="tag" href="backend/main.py">1 · API routes</a>
+      <a class="tag" href="backend/document_loader.py">2 · PDF/TXT extraction</a>
+      <a class="tag" href="backend/chunking.py">3 · chunking</a>
+      <a class="tag" href="backend/storage.py">4 · in-memory storage</a>
+      <a class="tag" href="backend/vectorization.py">5 · background embeddings</a>
+      <a class="tag" href="backend/bm25_search.py">6 · keyword search</a>
+      <a class="tag" href="backend/vector_search.py">7 · vector search</a>
+      <a class="tag" href="backend/hybrid_search.py">8 · rank fusion</a>
+      <a class="tag" href="backend/search_service.py">9 · shared search</a>
+      <a class="tag" href="backend/rag_service.py">10 · RAG/direct chat</a>
+      <a class="tag" href="backend/gemini_service.py">11 · Gemini client</a>
+      <a class="tag" href="backend/config.py">12 · configuration</a>
+    </div>
+    <p style="margin-top:16px">Configured models: <code>gemini-3.5-flash-lite</code> for text and <code>gemini-embedding-2</code> for embeddings. Chunking is a local library operation; model access and free-tier quota depend on the configured Google project.</p>
+  </section>
+
+  <p class="footer">This review checks local behavior and source-level architecture. It is not a security certification or a production-readiness guarantee.</p>
+</main>
+</body>
+</html>
